@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stateful Notes App</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <main class="page">
+    <section class="app-shell">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Golden AMI / ASG Demo</p>
+          <h1>Stateful Notes App</h1>
+          <p class="hero-text">
+            Notes are stored on the EC2 instance itself. When traffic reaches a different instance,
+            the notes may be different or missing. This demonstrates instance-local state.
+          </p>
+        </div>
+
+        <div class="hero-badges">
+          <span class="chip">User: {{ user_id }}</span>
+          <span class="chip">Instance: {{ instance_id }}</span>
+          <span class="chip">AZ: {{ availability_zone }}</span>
+          <span class="chip">Region: {{ region }}</span>
+          <a class="chip chip-link danger-chip" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+      </div>
+
+      <section class="content-grid">
+        <div class="card editor-card">
+          <div class="card-header">
+            <div>
+              <h2>{% if note_id %}Edit Note{% else %}Create a Note{% endif %}</h2>
+              <p>This version stores notes on the local EC2 instance only.</p>
+            </div>
+            <div class="status-wrap">
+              <span class="status-dot"></span>
+              <span id="save-status">Local instance storage active</span>
+            </div>
+          </div>
+
+          <form method="POST" action="/save" id="note-form">
+            <input type="hidden" name="note_id" id="note_id" value="{{ note_id }}">
+
+            <label for="note" class="label">Write your note</label>
+            <textarea
+              id="note"
+              name="note"
+              placeholder="Write your note here..."
+            >{{ note_text }}</textarea>
+
+            <div class="editor-footer">
+              <div class="meta-line">
+                <span>Current instance:</span>
+                <strong>{{ instance_id }}</strong>
+                <span class="meta-separator">|</span>
+                <span>AZ:</span>
+                <strong>{{ availability_zone }}</strong>
+              </div>
+
+              <div class="button-group">
+                <button type="button" class="btn btn-secondary" id="clear-btn">New Note</button>
+                <button type="submit" class="btn btn-primary">
+                  {% if note_id %}Update Note{% else %}Save Note{% endif %}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card side-card">
+          <div class="side-block">
+            <h3>Saved Notes</h3>
+            <p>These notes exist only on this EC2 instance.</p>
+
+            <div class="notes-list">
+              {% if notes %}
+                {% for note in notes %}
+                  <a class="note-list-item link-card {% if note.note_id == note_id %}selected-note{% endif %}"
+                     href="{{ url_for('home', note_id=note.note_id) }}">
+                    <div class="note-list-top">
+                      <span class="note-badge">{% if note.note_id == note_id %}Editing{% else %}Saved{% endif %}</span>
+                      <span class="note-time">{{ note.updated_at or note.created_at }}</span>
+                    </div>
+                    <div class="note-preview">{{ note.note_text }}</div>
+                    <div class="note-meta">
+                      Saved on instance: {{ note.instance_id }} | AZ: {{ note.availability_zone }}
+                    </div>
+                  </a>
+                {% endfor %}
+              {% else %}
+                <div class="empty-notes">
+                  No notes saved yet on this instance.
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="side-block">
+            <h3>Demo Goals</h3>
+            <ul class="demo-list">
+              <li>Show instance-local state behavior</li>
+              <li>Demonstrate why failover changes user experience</li>
+              <li>Compare with the stateless ECS + DynamoDB version</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

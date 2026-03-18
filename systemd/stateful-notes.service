@@ -1,0 +1,16 @@
+[Unit]
+Description=Stateful Flask Notes App
+After=network.target
+
+[Service]
+User=ec2-user
+Group=ec2-user
+WorkingDirectory=/opt/stateful-notes-app
+Environment="AWS_REGION=us-east-1"
+Environment="LOGOUT_REDIRECT_URI=https://stateful.saithulluru.com"
+ExecStart=/usr/local/bin/gunicorn --workers 2 --bind 0.0.0.0:5000 app:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
